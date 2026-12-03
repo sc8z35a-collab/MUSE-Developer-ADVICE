@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { background:#ffffff; color:#000000; font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif; }
+  body { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2vh 4vw; overflow:hidden; }
+  #feed { width:min(1100px,92vw); display:flex; flex-direction:column; gap:2.4vh; }
+  .msg { border-bottom:1px solid #000; padding-bottom:2vh; pointer-events:none; }
+  .msg:last-child { border-bottom:none; }
+  .head { display:flex; align-items:center; gap:14px; margin-bottom:0.8vh; }
+  .avatar { width:52px; height:52px; border-radius:50%; background:#000; color:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:700; flex:none; }
+  .name { font-size:28px; font-weight:700; }
+  .date { display:flex; align-items:baseline; gap:12px; }
+  .year { font-size:14px; }
+  .md { font-size:30px; font-weight:600; }
+  .time { font-size:52px; font-weight:800; line-height:1.1; }
+  .body { font-size:44px; font-weight:700; line-height:1.35; margin-top:0.6vh; word-break:break-all; }
+  #archiveBtn { position:fixed; right:28px; bottom:24px; background:#fff; color:#000; border:2px solid #000; font-size:20px; font-weight:700; padding:10px 22px; cursor:pointer; }
+  #archive { position:fixed; inset:0; background:#fff; display:none; flex-direction:column; padding:3vh 4vw; }
+  #archive.open { display:flex; }
+  #archiveList { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:1.6vh; padding-bottom:70px; }
+  #archiveList .body { font-size:30px; }
+  #archiveList .time { font-size:36px; }
+  #archiveList .md { font-size:22px; }
+  #closeBtn { position:fixed; right:28px; bottom:24px; background:#fff; color:#000; border:2px solid #000; font-size:20px; font-weight:700; padding:10px 22px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div id="feed"></div>
+<button id="archiveBtn" type="button">アーカイブメッセージ</button>
+<div id="archive">
+  <div id="archiveList"></div>
+  <button id="closeBtn" type="button">戻る</button>
+</div>
+<script>
+const MESSAGES = [
+"さらに自律的に自由に製作をしてください。",
+"さらにクオリティーを上げてください。",
+"どんどん自律的にクオリティー上げながら作りましょう！",
+"もっと自律的に、自由に作り進めてください。",
+"さらに品質を高めながら製作を続けてください。",
+"どんどん自由に、クオリティーも上げていきましょう！",
+"自律的に判断して、どんどん製作してください。",
+"もっとクオリティーを追求して作ってください。",
+"自由に発想して、自律的に作り続けましょう！",
+"さらに完成度を上げながら製作してください。",
+"どんどん自律的に進めて、品質も上げましょう！",
+"もっと自由に、もっと高いクオリティーで作ってください。",
+"自律的に工夫しながら製作を続けてください。",
+"さらにクオリティーを高めて作りましょう！",
+"どんどん作って、どんどん良くしていきましょう！",
+"自由な発想で、自律的に製作を進めてください。",
+"もっと品質にこだわって作ってください。",
+"さらに自律的に、クオリティーもどんどん上げましょう！",
+"止まらず自律的に製作し続けてください。",
+"もっと自由に作って、完成度を上げてください。",
+"どんどん自律的に改良しながら作りましょう！",
+"さらに高いクオリティーを目指して製作してください。",
+"自律的にどんどん作り進めていってください。",
+"もっとクオリティーを上げて、自由に作りましょう！",
+"さらに工夫して、自律的に製作してください。",
+"どんどん品質を上げながら作り続けましょう！",
+"最後まで自律的に、クオリティー高く作ってください。"
+];
+// First message time: 2026-12-04 02:58 JST. Each next message arrives
+// 10-14 minutes later, with the interval pattern fixed by a seeded sequence
+// so every visitor sees the same posting times.
+const START = new Date("2026-12-04T02:58:00+09:00").getTime();
+let seed = 20261204;
+function nextIntervalMin(){
+  seed = (seed * 1103515245 + 12345) % 2147483648;
+  return 10 + (seed % 5); // 10..14
+}
+const times = [START];
+function ensureTimes(until){
+  while (times[times.length-1] <= until){
+    times.push(times[times.length-1] + nextIntervalMin()*60000);
+    if (times.length > 5000) break;
+  }
+}
+function fmt(d){
+  const y = d.getFullYear();
+  const md = (d.getMonth()+1) + "月" + d.getDate() + "日";
+  const t = String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+  return {y, md, t};
+}
+function el(d, text){
+  const f = fmt(d);
+  const div = document.createElement("div");
+  div.className = "msg";
+  div.innerHTML = '<div class="head"><div class="avatar">管</div><div class="name">管理者</div>' +
+    '<div class="date"><span class="year">' + f.y + '</span><span class="md">' + f.md + '</span></div></div>' +
+    '<div class="time">' + f.t + '</div><div class="body"></div>';
+  div.querySelector(".body").textContent = text;
+  return div;
+}
+function render(){
+  const now = Date.now();
+  ensureTimes(now);
+  const posted = times.filter(t => t <= now);
+  // Keep the newest 103 in total: 3 on the main screen + up to 100 in the archive.
+  const kept = posted.slice(-103);
+  const items = kept.map((t,i) => ({ t, text: MESSAGES[(posted.length - kept.length + i) % MESSAGES.length] })).reverse();
+  const feed = document.getElementById("feed");
+  feed.innerHTML = "";
+  items.slice(0,3).forEach(m => feed.appendChild(el(new Date(m.t), m.text)));
+  const list = document.getElementById("archiveList");
+  list.innerHTML = "";
+  items.slice(3).forEach(m => list.appendChild(el(new Date(m.t), m.text)));
+  window._archiveItems = items.slice(3);
+}
+document.getElementById("archiveBtn").addEventListener("click", () => {
+  document.getElementById("archive").classList.add("open");
+});
+document.getElementById("closeBtn").addEventListener("click", () => {
+  document.getElementById("archive").classList.remove("open");
+});
+render();
+setInterval(render, 20000);
+</script>
+</body>
+</html>
