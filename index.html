@@ -27,11 +27,28 @@
   #archiveList .time { font-size:36px; }
   #archiveList .md { font-size:22px; }
   #closeBtn { position:fixed; right:28px; bottom:24px; background:#fff; color:#000; border:2px solid #000; font-size:20px; font-weight:700; padding:10px 22px; cursor:pointer; }
+  #dBtn { position:fixed; left:28px; bottom:24px; background:#fff; color:#000; border:2px solid #000; font-size:20px; font-weight:700; padding:10px 22px; cursor:pointer; }
+  .panel { position:fixed; inset:0; background:#fff; display:none; flex-direction:column; align-items:center; justify-content:center; gap:3vh; z-index:5; }
+  .panel.open { display:flex; }
+  .bigBtn { background:#fff; color:#000; border:3px solid #000; font-size:56px; font-weight:800; width:min(420px,80vw); padding:2.2vh 0; cursor:pointer; }
+  .backBtn { position:fixed; right:28px; bottom:24px; background:#fff; color:#000; border:2px solid #000; font-size:20px; font-weight:700; padding:10px 22px; cursor:pointer; }
+  #tLetter { font-size:46vh; font-weight:900; line-height:1; }
 </style>
 </head>
 <body>
 <div id="feed"></div>
+<button id="dBtn" type="button">D一覧</button>
 <button id="archiveBtn" type="button">アーカイブメッセージ</button>
+<div id="dPanel" class="panel">
+  <button class="bigBtn abcBtn" type="button">A</button>
+  <button class="bigBtn abcBtn" type="button">B</button>
+  <button class="bigBtn abcBtn" type="button">C</button>
+  <button id="dBackBtn" class="backBtn" type="button">戻る</button>
+</div>
+<div id="tPanel" class="panel">
+  <div id="tLetter">T</div>
+  <button id="tHomeBtn" class="backBtn" type="button">ホーム</button>
+</div>
 <div id="archive">
   <div id="archiveList"></div>
   <button id="closeBtn" type="button">戻る</button>
@@ -113,6 +130,19 @@ function render(){
   items.slice(3).forEach(m => list.appendChild(el(new Date(m.t), m.text)));
   window._archiveItems = items.slice(3);
 }
+document.getElementById("dBtn").addEventListener("click", () => {
+  document.getElementById("dPanel").classList.add("open");
+});
+document.getElementById("dBackBtn").addEventListener("click", () => {
+  document.getElementById("dPanel").classList.remove("open");
+});
+document.querySelectorAll(".abcBtn").forEach(b => b.addEventListener("click", () => {
+  document.getElementById("dPanel").classList.remove("open");
+  document.getElementById("tPanel").classList.add("open");
+}));
+document.getElementById("tHomeBtn").addEventListener("click", () => {
+  document.getElementById("tPanel").classList.remove("open");
+});
 document.getElementById("archiveBtn").addEventListener("click", () => {
   document.getElementById("archive").classList.add("open");
 });
